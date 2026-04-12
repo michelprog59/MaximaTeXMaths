@@ -1,0 +1,254 @@
+Aide pour l'utilisation de Maxima dans Texmaths : extension MaximaTexMaths
+
+INTRODUCTION
+
+MaximaTexMaths est un fork de l'extension TeXMaths de Roland Baudin qui rajoute 
+la possibilité d'inclure et d'exécuter des commandes du logiciel de calcul formel
+Maxima à cette extension TeXMaths.
+Les commandes Maxima sont envoyées pour traitement à Maxima, qui renvoie la réponse en 
+LaTeX dont le code est inséré dans la fenêtre d'édition principale. Le bouton LaTeX
+transforme le tout en image SVG ou PNG qui est ensuite insérée dans le document LibreOffice
+ouvert.
+
+MaximaTexmaths nécessite l'installation d'une distribution LaTeX comme TeXlive
+(utilisée pour transformer les codes LaTeX en images dans les documents LibreOffice)
+et du logiciel Maxima (qui existe pour Windows, Linux et Mac).
+Lien de téléchargement de Maxima : https://maxima.sourceforge.io/
+Quand Maxima est installé, le chemin vers son exécutable doit être entré dans la
+boite de dialogue Préférences - > Chemins -> Maxima
+
+DOCUMENTATION SUR MAXIMA
+Manuel et liens du site officiel de Maxima : 
+https://maxima.sourceforge.io/documentation.html
+Site de MaximaTexmaths comprenant de la documentation sur Maxima
+https://maxima-french-doc.fr/
+Site de wxMaxima, hébergeant de nombreuses ressources sur Maxima
+https://wxmaxima-developers.github.io/wxmaxima/index.html
+
+VERSION ET SITES DE L'EXTENSION
+Version 1.0 by Michel Gosse
+Site de développement : 
+https://github.com/michelprog59/MaximaTeXMaths
+Site de l'extension
+https://maxima-french-doc.fr/interfaces/
+MaximaTexMaths est basé sur le code de TexMaths, développé par 
+Roland Baudin (http://roland65.free.fr/texmaths)
+Copyright (c) 2012-2026 Roland Baudin (roland65@free.fr)
+lui même basé sur OOoLatex, par Geoffroy Piroux (http://ooolatex.sourceforge.net)
+L'extension est distribuée sous le régime de la licence libre GNU.
+
+FONCTIONNEMENT
+Il suffit de saisir une commande Maxima dans la zone de texte Maxima,
+puis deccliquer sur "Maxima Calcul".
+Le résultat est calculé par Maxima et inséré en LaTeX
+à la position du curseur dans la fenêtre du document LibreOffice.
+La commande Maxima peut être écrite avec ou sans ; ou $ dans cette zone
+car elle sera rajoutée automatiquement. Une vérification de la cohérence
+des parenthèses ou crochets est effectuée avant l'envoi à Maxima
+
+PRÉAMBULE (Maxima Contexte)
+
+Le bouton "Maxima Contexte" permet de définir des variables,
+des fonctions ou de charger des packages avant la commande
+principale. Ce préambule est inséré en amont de la commande Maxima
+qui sera traitée lors de l'envoi par le bouton Maxima Commande.
+Ce préambule est sauvegardé avec le document.
+Toutes les commandes de Maxima Contexte doivent se terminer obligatoirement
+par un ; ou un $.
+
+Exemples :
+  assume(x > 0);
+  f(x) := x^2 + 1;
+  load(fourier_elim);
+
+Dans certains cas, il est possible que Maxima pose une question 
+(exemple : "Is x positive?"). Dans ce cas l'exécution s'arrête et 
+un message d'avertissement est affiché, demandant de revoir les commandes
+Maxima.
+Pour contourner le problème, il faut utiliser par exemple assume() 
+dans le préambule pour lever l'ambiguïté et répondre par avance à la 
+question posée.
+
+COMMANDES USUELLES DE MAXIMA
+
+QUELQUES FONCTIONS DE BASE
+
+abs(x) : Valeur absolue de x
+X:a : Donne à X la valeur a
+kill(X) : Efface la valeur de la variable X
+factor(a) : Décompose l'entier a en produit de facteurs
+Les opérations : +, -, *, /
+sqrt(x) : Racine carrée de x
+cos(x) : Cosinus de l'angle x en radians
+sin(x) : Sinus de l'angle x en radians
+tan(x) : Tangente de l'angle x en radians
+exp(x) : Exponentielle de x
+log(x) : Logarithme népérien de x
+log10(x) : Logarithme décimal de x
+entier(x) : Partie entière de x
+assume(x>a) : Donne une condition à x avant de faire un calcul
+declare(n,integer) : Déclare une variable comme un entier
+
+
+QUELQUES FONCTIONS D'ARITHMETIQUE
+
+divide(a,b) : Renvoie le diviseur et le reste de la division de a par b
+first(divide(a,b)) : Renvoie le diviseur de la division de a par b
+second(divide(a,b)) : Renvoie le reste de la division de a par b
+mod(a,b) : Renvoie le reste de la division de a par b
+gcd(a,b) : Renvoie le PGCD de a et b
+lcm(a,b) : Renvoie le PPCM de a et b
+
+
+QUELQUES FONCTIONS SUR LES POLYNOMES
+
+expand(P) : Développe le polynôme P
+factor(P) : Factorise le polynôme P
+rat(P,X) : Ordonne un polynôme suivant les puissances décroissantes de X
+divide(Q,P) : Renvoie le diviseur et le reste de la division du polynôme Q par P
+ratcoeff(P,X^n) : Renvoie le coefficient du terme en X^n
+subst(a,X,P) : Calcule P pour X=a
+ratsubst(Y,E(X),P) : Remplace E(X) par Y dans l'expression P
+gcd(P,Q) : Renvoie le PGCD de P et Q
+lcm(P,Q) : Renvoie le PPCM de P et Q
+solve(P,X) : Renvoie les racines de P
+
+
+LES EXPRESSIONS LITTERALES
+
+subst(a,X,E(X)) : Calcule E(X) pour X=a
+ratsubst(Y,F(X),E(X)) : Remplace F(X) par Y dans l'expression E(X)
+is(equal(E(X),F(X))) : Renvoie true si les expressions sont égales pour toutes valeurs de X, sinon false
+rpartfrac(R(X),X) : Décompose R(X) en éléments simples
+factor(E(x)) : Factorise l'expression littérale
+expand(E(x)) : Développe l'expression littérale
+display(E(x)) : Simplifie l'expression littérale
+
+
+LES EQUATIONS ET SYSTEMES
+
+Eq:X^2+3*X+2=2*X+1 : Exemple de définition d'une équation
+Eq+5 : Renvoie Eq en ajoutant 5 dans chacun des membres
+Eq-3*X : Renvoie Eq en enlevant 3X dans chacun des membres
+solve(Eq,X) : Résout l'équation Eq suivant la variable X
+linsolve([E1,E2,E3],[x,y,z]) : Renvoie les solutions du système d'équations
+
+
+QUELQUES FONCTIONS TRIGONOMETRIQUES
+
+trigrat(T) : Renvoie l'expression T linéarisée (ex : trigrat(sin(X)^3))
+exponentialize(T) : Renvoie l'expression trigonométrique en fonction de l'exponentielle
+demoivre(E) : Transforme une expression avec des exponentielles en expression trigonométrique
+
+
+VALEURS APPROCHEES A N CHIFFRES
+
+fpprec:15 : Définit le nombre de chiffres significatifs
+bfloat(%pi) : Renvoie la valeur approchée de pi à n chiffres
+bfloat(%phi) : Renvoie la valeur approchée du nombre d'or à n chiffres
+
+
+CALCULS AVEC DES RACINES CARREES
+
+algebraic:true : À entrer en premier pour activer la simplification
+ratsimp(x) : Simplifie une écriture avec des racines carrées (ex : ratsimp((1+sqrt(5))/(1-sqrt(5))))
+
+
+CALCULS SUR LES NOMBRES COMPLEXES
+
+z:a+%i*b : Donne la valeur a+ib à z
+cabs(z) : Renvoie le module de z
+carg(z) : Renvoie un argument de z
+rectform(z) : Renvoie la forme algébrique de z
+polarform(z) : Renvoie la forme exponentielle de z
+
+
+LES SUITES RECURRENTES LINEAIRES
+
+load(solve_rec) : Charge le package nécessaire
+solve_rec(u(n)=n*u(n-1)/(1+n),u(n),u(a)=b) : Renvoie u(n) en fonction de n connaissant la valeur d'un terme
+
+
+LES FONCTIONS, FONCTIONS DERIVEES ET PRIMITIVES
+
+define(f(x),expression) : Définit f(x) par son expression
+diff(f(X),X) : Renvoie la fonction dérivée de f en X
+integrate(f(X),X) : Renvoie la primitive de f(X) suivant la variable X
+load(bypart) : Charge le package d'intégration par parties
+byparts(intégrande,variable,u,dv) : Renvoie la primitive par intégration par parties
+
+
+LES INTEGRALES
+
+integrate(f(X),X,a,b) : Renvoie la valeur exacte de l'intégrale de f(x) entre a et b
+intpart(f(x),g(x),a,b) : Renvoie le résultat de l'intégration par parties de f(x)g(x) entre a et b
+'integrate(f(x),x,0,1)=integrate(f(x),x,0,1) : Renvoie l'écriture de l'intégrale et de son résultat
+
+
+LES LIMITES
+
+limit(f(x),x,a) : Renvoie la limite de f(x) quand x tend vers a
+limit(f(x),x,minf) : Renvoie la limite de f(x) quand x tend vers -inf
+limit(f(x),x,inf) : Renvoie la limite de f(x) quand x tend vers +inf
+
+
+LES LIGNES TRIGONOMETRIQUES
+
+cos(x) : Renvoie la valeur exacte de cos(x) pour des valeurs usuelles de x
+load(ntrig) : Charge le package pour calculer des valeurs non usuelles (ex : cos(%pi/5))
+
+
+LES VECTEURS
+
+u:[a,b,c] : Définit les coordonnées du vecteur u
+u+v : Renvoie les coordonnées de u+v
+u . v : Renvoie le produit scalaire de u et v (le point est précédé et suivi d'un espace)
+load(vect) : Charge le package pour le produit vectoriel
+express(u~v) : Renvoie le produit vectoriel de u et v
+
+
+GESTION DES LISTES
+
+first([a,b,c,d]) : Renvoie le premier terme de la liste, donc a
+second([a,b,c,d]) : Renvoie le deuxième terme de la liste, donc b
+third([a,b,c,d]) : Renvoie le troisième terme de la liste, donc c
+fourth([a,b,c,d]) : Renvoie le quatrième terme de la liste, donc d
+apply('+',[a,b,c,d]) : Renvoie a+b+c+d
+apply(max,[a,b,c,d]) : Renvoie la valeur maximum d'une liste
+apply(min,[a,b,c,d]) : Renvoie la valeur minimum d'une liste
+
+
+LES MATRICES
+
+A:matrix([a,b,c,d],[x,y,z,t],...) : Définit la matrice A
+A[n] : Renvoie la ligne n de la matrice A
+col(A,n) : Renvoie la colonne n de la matrice A
+transpose(A) : Renvoie la transposée de A
+echelon(A) : Renvoie la matrice triangulaire supérieure
+f[i,j]:=2*i^2+3*j puis genmatrix(f,4,5) : Renvoie la matrice 4x5 dont les coefficients sont définis par f[i,j]
+A.B : Renvoie le produit de A et de B
+A^^(n) : Renvoie la puissance nième de A
+eigenvalues(A) : Renvoie les valeurs propres de la matrice A
+charpoly(A,x),expand : Renvoie le polynôme caractéristique de A
+determinant(A) : Renvoie le déterminant de A
+
+
+RESOLUTION DE f(x)=c SUR [a,b]
+
+find_root(f(x)=c,x,a,b) : Renvoie une valeur approchée des solutions de f(x)=c sur [a,b]
+
+
+LES EQUATIONS DIFFERENTIELLES
+
+ode2('diff(y,x)+y=0,y,x) : Renvoie la forme générale de la solution de y'(x)+y(x)=0
+ic1(%,x=a,y=b) : Renvoie la solution précédente avec la condition initiale y(a)=b
+
+
+AUTRES POSSIBILITES
+
+taylor(f(x),x,a,b) : Renvoie le développement de Taylor de f(x) d'ordre b au voisinage de a
+Li(a) : Renvoie l'image de a par la fonction dilogarithme
+
+Cette synthèse a été réalisée à partir du document Aide Mémoire Maxima
+réalisé par le lycée Stendhal de Grenoble que nous remercions vivement.
+

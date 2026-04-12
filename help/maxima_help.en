@@ -1,0 +1,255 @@
+Help for using Maxima in TeXMaths : MaximaTeXMaths extension
+
+INTRODUCTION
+
+MaximaTeXMaths is a fork of the TeXMaths extension by Roland Baudin that adds
+the ability to include and execute commands from the Maxima computer algebra system
+within the TeXMaths extension.
+Maxima commands are sent to Maxima for processing, which returns the result in
+LaTeX code that is inserted into the main editing window. The LaTeX button
+converts everything into an SVG or PNG image that is then inserted into the open
+LibreOffice document.
+
+MaximaTeXMaths requires the installation of a LaTeX distribution such as TeXLive
+(used to convert LaTeX code into images in LibreOffice documents)
+and the Maxima software (available for Windows, Linux and Mac).
+Maxima download link: https://maxima.sourceforge.io/
+Once Maxima is installed, the path to its executable must be entered in the
+Preferences -> Paths -> Maxima dialog.
+
+MAXIMA DOCUMENTATION
+
+Manual and links from the official Maxima website:
+https://maxima.sourceforge.io/documentation.html
+MaximaTeXMaths website including Maxima documentation:
+https://maxima-french-doc.fr/
+wxMaxima website, hosting many resources on Maxima:
+https://wxmaxima-developers.github.io/wxmaxima/index.html
+
+VERSION AND EXTENSION WEBSITES
+
+Version 1.0 by Michel Gosse
+Development site:
+https://github.com/michelprog59/MaximaTeXMaths
+Extension website:
+https://maxima-french-doc.fr/interfaces/
+MaximaTeXMaths is based on the code of TeXMaths, developed by
+Roland Baudin (http://roland65.free.fr/texmaths)
+Copyright (c) 2012-2026 Roland Baudin (roland65@free.fr)
+itself based on OOoLatex, by Geoffroy Piroux (http://ooolatex.sourceforge.net)
+The extension is distributed under the GNU free software license.
+
+HOW IT WORKS
+
+Simply enter a Maxima command in the Maxima text field,
+then click "Maxima Compute".
+The result is computed by Maxima and inserted as LaTeX code
+at the cursor position in the LibreOffice document window.
+The Maxima command can be written with or without ; or $ in this field
+as it will be added automatically. A consistency check of parentheses
+and brackets is performed before the command is sent to Maxima.
+
+PREAMBLE (Maxima Context)
+
+The "Maxima Context" button allows you to define variables,
+functions or load packages before the main command.
+This preamble is inserted ahead of the Maxima command
+that will be processed when the Maxima Compute button is clicked.
+This preamble is saved with the document.
+All commands in Maxima Context must end with either ; or $.
+
+Examples:
+  assume(x > 0);
+  f(x) := x^2 + 1;
+  load(fourier_elim);
+
+In some cases, Maxima may ask a question
+(example: "Is x positive?"). In that case execution stops and
+a warning message is displayed, asking you to review the Maxima
+commands.
+To work around this, use for example assume()
+in the preamble to remove the ambiguity and answer the question
+in advance.
+
+COMMON MAXIMA COMMANDS
+
+BASIC FUNCTIONS
+
+abs(x) : Absolute value of x
+X:a : Assigns the value a to X
+kill(X) : Clears the value of variable X
+factor(a) : Decomposes the integer a into a product of factors
+Operations : +, -, *, /
+sqrt(x) : Square root of x
+cos(x) : Cosine of angle x in radians
+sin(x) : Sine of angle x in radians
+tan(x) : Tangent of angle x in radians
+exp(x) : Exponential of x
+log(x) : Natural logarithm of x
+log10(x) : Base-10 logarithm of x
+entier(x) : Integer part of x
+assume(x>a) : Sets a condition on x before performing a calculation
+declare(n,integer) : Declares a variable as an integer
+
+
+ARITHMETIC FUNCTIONS
+
+divide(a,b) : Returns the quotient and remainder of the division of a by b
+first(divide(a,b)) : Returns the quotient of the division of a by b
+second(divide(a,b)) : Returns the remainder of the division of a by b
+mod(a,b) : Returns the remainder of the division of a by b
+gcd(a,b) : Returns the GCD of a and b
+lcm(a,b) : Returns the LCM of a and b
+
+
+POLYNOMIAL FUNCTIONS
+
+expand(P) : Expands the polynomial P
+factor(P) : Factors the polynomial P
+rat(P,X) : Orders a polynomial by decreasing powers of X
+divide(Q,P) : Returns the quotient and remainder of the division of polynomial Q by P
+ratcoeff(P,X^n) : Returns the coefficient of the term in X^n
+subst(a,X,P) : Evaluates P for X=a
+ratsubst(Y,E(X),P) : Replaces E(X) by Y in the expression P
+gcd(P,Q) : Returns the GCD of P and Q
+lcm(P,Q) : Returns the LCM of P and Q
+solve(P,X) : Returns the roots of P
+
+
+LITERAL EXPRESSIONS
+
+subst(a,X,E(X)) : Evaluates E(X) for X=a
+ratsubst(Y,F(X),E(X)) : Replaces F(X) by Y in the expression E(X)
+is(equal(E(X),F(X))) : Returns true if the expressions are equal for all values of X, false otherwise
+rpartfrac(R(X),X) : Decomposes R(X) into partial fractions
+factor(E(x)) : Factors the literal expression
+expand(E(x)) : Expands the literal expression
+display(E(x)) : Simplifies the literal expression
+
+
+EQUATIONS AND SYSTEMS
+
+Eq:X^2+3*X+2=2*X+1 : Example of equation definition
+Eq+5 : Returns Eq with 5 added to each side
+Eq-3*X : Returns Eq with 3X subtracted from each side
+solve(Eq,X) : Solves equation Eq for variable X
+linsolve([E1,E2,E3],[x,y,z]) : Returns the solutions of the system of equations
+
+
+TRIGONOMETRIC FUNCTIONS
+
+trigrat(T) : Returns the linearized form of expression T (ex: trigrat(sin(X)^3))
+exponentialize(T) : Returns the trigonometric expression in terms of the exponential function
+demoivre(E) : Converts an expression with exponentials into a trigonometric expression
+
+
+APPROXIMATE VALUES TO N DIGITS
+
+fpprec:15 : Sets the number of significant digits
+bfloat(%pi) : Returns the approximate value of pi to n digits
+bfloat(%phi) : Returns the approximate value of the golden ratio to n digits
+
+
+CALCULATIONS WITH SQUARE ROOTS
+
+algebraic:true : Must be entered first to enable simplification
+ratsimp(x) : Simplifies an expression with square roots (ex: ratsimp((1+sqrt(5))/(1-sqrt(5))))
+
+
+COMPLEX NUMBERS
+
+z:a+%i*b : Assigns the value a+ib to z
+cabs(z) : Returns the modulus of z
+carg(z) : Returns an argument of z
+rectform(z) : Returns the algebraic form of z
+polarform(z) : Returns the exponential form of z
+
+
+LINEAR RECURRENT SEQUENCES
+
+load(solve_rec) : Loads the required package
+solve_rec(u(n)=n*u(n-1)/(1+n),u(n),u(a)=b) : Returns u(n) as a function of n given the value of one term
+
+
+FUNCTIONS, DERIVATIVES AND ANTIDERIVATIVES
+
+define(f(x),expression) : Defines f(x) by its expression
+diff(f(X),X) : Returns the derivative of f with respect to X
+integrate(f(X),X) : Returns the antiderivative of f(X) with respect to X
+load(bypart) : Loads the integration by parts package
+byparts(integrand,variable,u,dv) : Returns the antiderivative by integration by parts
+
+
+INTEGRALS
+
+integrate(f(X),X,a,b) : Returns the exact value of the integral of f(x) between a and b
+intpart(f(x),g(x),a,b) : Returns the result of integration by parts of f(x)g(x) between a and b
+'integrate(f(x),x,0,1)=integrate(f(x),x,0,1) : Returns both the integral notation and its result
+
+
+LIMITS
+
+limit(f(x),x,a) : Returns the limit of f(x) as x approaches a
+limit(f(x),x,minf) : Returns the limit of f(x) as x approaches -inf
+limit(f(x),x,inf) : Returns the limit of f(x) as x approaches +inf
+
+
+TRIGONOMETRIC LINES
+
+cos(x) : Returns the exact value of cos(x) for standard values of x
+load(ntrig) : Loads the package for non-standard values (ex: cos(%pi/5))
+
+
+VECTORS
+
+u:[a,b,c] : Defines the coordinates of vector u
+u+v : Returns the coordinates of u+v
+u . v : Returns the dot product of u and v (the dot must be preceded and followed by a space)
+load(vect) : Loads the package for the cross product
+express(u~v) : Returns the cross product of u and v
+
+
+LIST MANAGEMENT
+
+first([a,b,c,d]) : Returns the first element of the list, i.e. a
+second([a,b,c,d]) : Returns the second element of the list, i.e. b
+third([a,b,c,d]) : Returns the third element of the list, i.e. c
+fourth([a,b,c,d]) : Returns the fourth element of the list, i.e. d
+apply('+',[a,b,c,d]) : Returns a+b+c+d
+apply(max,[a,b,c,d]) : Returns the maximum value of a list
+apply(min,[a,b,c,d]) : Returns the minimum value of a list
+
+
+MATRICES
+
+A:matrix([a,b,c,d],[x,y,z,t],...) : Defines matrix A
+A[n] : Returns row n of matrix A
+col(A,n) : Returns column n of matrix A
+transpose(A) : Returns the transpose of A
+echelon(A) : Returns the upper triangular matrix
+f[i,j]:=2*i^2+3*j then genmatrix(f,4,5) : Returns the 4x5 matrix whose coefficients are defined by f[i,j]
+A.B : Returns the product of A and B
+A^^(n) : Returns the nth power of A
+eigenvalues(A) : Returns the eigenvalues of matrix A
+charpoly(A,x),expand : Returns the characteristic polynomial of A
+determinant(A) : Returns the determinant of A
+
+
+SOLVING f(x)=c ON [a,b]
+
+find_root(f(x)=c,x,a,b) : Returns an approximate solution of f(x)=c on [a,b]
+
+
+DIFFERENTIAL EQUATIONS
+
+ode2('diff(y,x)+y=0,y,x) : Returns the general solution of y'(x)+y(x)=0
+ic1(%,x=a,y=b) : Returns the above solution with initial condition y(a)=b
+
+
+OTHER FEATURES
+
+taylor(f(x),x,a,b) : Returns the Taylor expansion of f(x) of order b in the neighbourhood of a
+Li(a) : Returns the value of a under the dilogarithm function
+
+This summary was compiled from the Maxima Quick Reference document
+produced by the Lycée Stendhal in Grenoble, whom we sincerely thank.

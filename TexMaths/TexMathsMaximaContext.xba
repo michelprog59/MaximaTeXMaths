@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
+<script:module xmlns:script="http://openoffice.org/2000/script" script:name="TexMathsMaximaContext" script:language="StarBasic">&apos;
+&apos;    TexMathsMaximaContext
+&apos;
+&apos;   Copyright (C) 2012-2026 Roland Baudin (roland65@free.fr)
+
+Option Explicit
+
+Private oDlgBaseMaximaContext As Variant
+Private oDlgMaximaContext As Variant
+Private convX As Double
+Private convY As Double
+
+
+Sub MaximaContextDialog()
+
+    DefaultSysConfig()
+
+    Dim oParent As Variant
+    oParent = ThisComponent.getCurrentController().getFrame().getContainerWindow()
+
+    oDlgBaseMaximaContext = MCCreateBaseDialog(oParent)
+    oDlgBaseMaximaContext.setTitle(_(&quot;MaximaTexMaths - Maxima commands (each command must end with ; or $)&quot;))
+
+
+    Dim URL As String
+    URL = &quot;vnd.sun.star.script:TexMaths.TexMathsMaximaContext_GUI?location=application&quot;
+    oDlgMaximaContext = MCCreateInnerDialog(oDlgBaseMaximaContext, URL)
+
+    oDlgMaximaContext.getControl(&quot;ContextLabel&quot;).Model.Label = _(&quot;Enter Maxima context commands :&quot;)
+    oDlgMaximaContext.getControl(&quot;CancelButton&quot;).Model.Label = _(&quot;Cancel&quot;)
+
+
+    &apos; Restaurer le contexte depuis les proprietes du document
+    Dim oDoc As Variant
+    oDoc = ThisComponent
+    Dim oProps As Variant
+    oProps = oDoc.DocumentProperties.getUserDefinedProperties()
+    If oProps.getPropertySetInfo().hasPropertyByName(&quot;MaximaContext&quot;) Then
+        glb_MaximaContext = oProps.getPropertyValue(&quot;MaximaContext&quot;)
+    End If
+
+    oDlgMaximaContext.getControl(&quot;ContextText&quot;).setText(glb_MaximaContext)
+    oDlgMaximaContext.getControl(&quot;ContextText&quot;).Model.FontName = &quot;Monospace&quot;
+
+    Dim aRect As New com.sun.star.awt.Rectangle
+    aRect = CreateUnoStruct(&quot;com.sun.star.awt.Rectangle&quot;)
+    aRect = oDlgMaximaContext.getPosSize()
+    convX = aRect.Width / oDlgMaximaContext.Model.Width
+    convY = aRect.Height / oDlgMaximaContext.Model.Height
+
+    If oDlgBaseMaximaContext.execute() &gt; 0 Then
+        MsgBox &quot;Error: dialog box can&apos;t be created...&quot;, 48, &quot;TexMaths&quot;
+    End If
+
+    oDlgBaseMaximaContext.dispose()
+
+End Sub
+
+
+Function MCCreateBaseDialog(oParent As Variant) As Variant
+    Dim oToolkit As Variant
+    oToolkit = oParent.getToolkit()
+    Dim WA As Variant, aRect As Variant, oDesc As Variant
+    WA = com.sun.star.awt.WindowAttribute
+    aRect = CreateUnoStruct(&quot;com.sun.star.awt.Rectangle&quot;)
+    oDesc = CreateUnoStruct(&quot;com.sun.star.awt.WindowDescriptor&quot;)
+    oDesc.Type = com.sun.star.awt.WindowClass.SIMPLE
+    oDesc.WindowServiceName = &quot;dialog&quot;
+    oDesc.Parent = oParent
+    oDesc.ParentIndex = -1
+    oDesc.Bounds = aRect
+    oDesc.WindowAttributes = WA.CLOSEABLE OR WA.MOVEABLE OR WA.BORDER
+    Dim oDialog As Variant
+    oDialog = oToolkit.createWindow(oDesc)
+    oDialog.addTopWindowListener(CreateUnoListener(&quot;MCWindowListener_&quot;, &quot;com.sun.star.awt.XTopWindowListener&quot;))
+    oDialog.addWindowListener(CreateUnoListener(&quot;MCWindowListener_&quot;, &quot;com.sun.star.awt.XWindowListener&quot;))
+    MCCreateBaseDialog = oDialog
+End Function
+
+
+Function MCCreateInnerDialog(oParent As Variant, URL As String) As Variant
+    Dim PS As Variant
+    PS = com.sun.star.awt.PosSize
+    Dim oDP As Variant, oChildDialog As Variant
+    oDP = CreateUnoService(&quot;com.sun.star.awt.ContainerWindowProvider&quot;)
+    oChildDialog = oDP.createContainerWindow(URL, &quot;&quot;, oParent, Nothing)
+    oChildDialog.setPosSize(0, 0, 0, 0, PS.POS)
+    oChildDialog.setVisible(True)
+    Dim aSize As Variant
+    aSize = oChildDialog.getPosSize()
+    oParent.setPosSize(0, 0, aSize.Width, aSize.Height, PS.SIZE)
+    oChildDialog.addWindowListener(CreateUnoListener(&quot;MCChildWindowListener_&quot;, &quot;com.sun.star.awt.XWindowListener&quot;))
+    MCCreateInnerDialog = oChildDialog
+End Function
+
+
+&apos; Bouton OK
+Sub MaximaContextOK()
+    glb_MaximaContext = Trim(oDlgMaximaContext.getControl(&quot;ContextText&quot;).getText())
+
+    &apos; Sauvegarder le contexte dans les proprietes du document
+    Dim oDoc As Variant
+    oDoc = ThisComponent
+    Dim oProps As Variant
+    oProps = oDoc.DocumentProperties.getUserDefinedProperties()
+    If Not oProps.getPropertySetInfo().hasPropertyByName(&quot;MaximaContext&quot;) Then
+        oProps.addProperty(&quot;MaximaContext&quot;, 128, &quot;&quot;)
+    End If
+    oProps.setPropertyValue(&quot;MaximaContext&quot;, glb_MaximaContext)
+
+    oDlgBaseMaximaContext.endExecute()
+End Sub
+
+&apos; Bouton Annuler
+Sub MaximaContextCancel()
+    oDlgBaseMaximaContext.endExecute()
+End Sub
+
+
+&apos; Listeners fenetre enfant
+Sub MCChildWindowListener_windowResized(ev) : End Sub
+Sub MCChildWindowListener_windowMoved(ev)   : End Sub
+Sub MCChildWindowListener_windowShown(ev)   : End Sub
+Sub MCChildWindowListener_windowHidden(ev)  : End Sub
+
+&apos; Listeners fenetre principale
+Sub MCWindowListener_windowResized(ev)
+    Dim aSize As Variant
+    aSize = ev.Source.getSize()
+    Dim i As Integer
+    If ev.Source.Windows(0).isVisible() Then i = 0 Else i = 2
+    ev.Source.Windows(i).setPosSize(0, 0, aSize.Width, aSize.Height, com.sun.star.awt.PosSize.SIZE)
+End Sub
+Sub MCWindowListener_windowClosing(ev)
+    ev.Source.endExecute()
+End Sub
+Sub MCWindowListener_windowOpened(ev)     : End Sub
+Sub MCWindowListener_windowClosed(ev)     : End Sub
+Sub MCWindowListener_windowMinimized(ev)  : End Sub
+Sub MCWindowListener_windowNormalized(ev) : End Sub
+Sub MCWindowListener_windowActivated(ev)  : End Sub
+Sub MCWindowListener_windowDeactivated(ev): End Sub
+Sub MCWindowListener_disposing(ev)        : End Sub
+Sub MCWindowListener_windowMoved(ev)      : End Sub
+Sub MCWindowListener_windowShown(ev)      : End Sub
+Sub MCWindowListener_windowHidden(ev)     : End Sub
+</script:module>

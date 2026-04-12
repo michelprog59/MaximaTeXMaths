@@ -1,0 +1,14 @@
+
+Un editor di equazioni LaTeX per LibreOffice
+ 
+http://roland65.free.fr/texmaths
+
+Copyright (c) 2012-2026 Roland Baudin (roland65@free.fr)
+ 
+Basato su OOoLatex, di Geoffroy Piroux (http://ooolatex.sourceforge.net)    
+
+TexMaths è un'estensione creata con lo scopo di fornire supporto LaTeX in LibreOffice.
+
+Le equazioni LaTeX vengono inserite come immagini (in formato SVG o PNG) e il codice LaTeX viene salvato negli attributi dell'immagine per consentire successive modifiche.
+
+Quando il cursore è dentro un riquadro di testo, come accade in Impress, le equazioni LaTeX vengono inserite come caratteri utilizzando i font TexMaths.

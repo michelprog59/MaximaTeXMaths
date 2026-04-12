@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://openoffice.org/extensions/description/2006" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <identifier value="org.maximatexmaths.extension"/>
+    <display-name>
+        <name>MaximaTexMaths</name>
+    </display-name>
+    <icon>
+        <default xlink:href="icons/texmaths.svg" />
+    </icon>
+    <version value="1.0"/>
+    <dependencies>
+        <OpenOffice.org-minimal-version value="3.3" name="OpenOffice.org 3.3"/>
+    </dependencies>
+    <publisher>
+        <name xlink:href="https://github.com/michelprog59/MaximaTeXMaths" lang="en">MaximaTexMaths Contributors</name>
+    </publisher>
+    <update-information>
+        <src xlink:href="https://github.com/michelprog59/MaximaTeXMaths" />
+    </update-information>
+	<extension-description>
+    <src xlink:href="help/description.fr" lang="fr"/>
+    <src xlink:href="help/description.en" lang="en"/>
+    </extension-description>
+</description>

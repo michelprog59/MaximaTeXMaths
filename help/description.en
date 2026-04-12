@@ -1,0 +1,15 @@
+MaximaTexMaths - A LaTeX equation editor for LibreOffice with Maxima support
+
+https://github.com/michelprog59/MaximaTeXMaths
+https://maxima-french-doc.fr/interfaces/
+Based on TexMaths, by Roland Baudin (http://roland65.free.fr/texmaths)
+Copyright (c) 2012-2026 Roland Baudin (roland65@free.fr)
+Based on OOoLatex, by Geoffroy Piroux (http://ooolatex.sourceforge.net)
+
+MaximaTexMaths is an extension for creating LaTeX equations in LibreOffice, including support for the Maxima computer algebra system.
+Equations can be inserted as images (SVG or PNG formats) and the corresponding LaTeX code is stored in the image properties, allowing equations to be edited later.
+Expressions entered in Maxima are automatically processed by Maxima, then converted to LaTeX and inserted as equations in the document.
+
+When the cursor is inside a text box, as in Impress, LaTeX equations are inserted as characters using TexMaths fonts.
+
+To avoid any conflict, you must disable or uninstall the TexMaths extension if it is installed. MaximaTexMaths includes its features.

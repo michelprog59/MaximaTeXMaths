@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">
+<script:module xmlns:script="http://openoffice.org/2000/script" script:name="TexMathsMaximaHelp" script:language="StarBasic">'
+'    TexMathsMaximaHelp
+'
+'	 Copyright (C) 2012-2026 Roland Baudin (roland65@free.fr)
+'    Based on the work of Geoffroy Piroux (gpiroux@gmail.com)
+'
+'    This program is free software; you can redistribute it and/or modify
+'    it under the terms of the GNU General Public License as published by
+'    the Free Software Foundation; either version 2 of the License, or
+'    (at your option) any later version.
+'
+'    This program is distributed in the hope that it will be useful,
+'    but WITHOUT ANY WARRANTY; without even the implied warranty of
+'    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+'    GNU General Public License for more details.
+'
+'    You should have received a copy of the GNU General Public License
+'    along with this program; if not, write to the Free Software
+'    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+'
+'	 Macros used to create and manage the Maxima Help dialog
+
+
+' Force variable declaration
+Option Explicit
+
+Private oDlgBaseMaximaHelp as Variant
+Private closed as Boolean
+
+' Conversion factors map appFonts -> pixels
+Private convX as Double
+Private convY as Double
+
+' Flag used for gtk3 workaround
+Private isLinux as Boolean
+
+
+' Main subroutine
+Sub MaximaHelpDialog()
+
+	DefaultSysConfig()
+
+	' Parent window
+	Dim oParent as Variant
+	oParent = ThisComponent.getCurrentController().getFrame().getContainerWindow()
+      
+	' Create base outer window as non modal dialog
+	oDlgBaseMaximaHelp = CreateMaximaBaseDialog(oParent)
+ 
+ 	' Set window title
+	If GetLocale() = &quot;fr&quot; Then
+		oDlgBaseMaximaHelp.setTitle( &quot;Aide Maxima&quot; )
+	Else
+		oDlgBaseMaximaHelp.setTitle( &quot;Maxima Help&quot; )
+	End If
+  
+	' Embed inner dialog created with the dialog editor
+	Dim URL as String, oDlgMaximaHelp as Variant
+	URL = &quot;vnd.sun.star.script:TexMaths.TexMathsMaximaHelp_GUI?location=application&quot;
+	oDlgMaximaHelp = CreateMaximaInnerDialog(oDlgBaseMaximaHelp, URL)
+
+	' Load Maxima help text, depending on the locale
+	Dim helpPath as String, filePath as String, msg as String
+	helpPath = &quot;help/maxima_help.&quot; &amp; GetLocale()
+	filePath = ConvertToURL( glb_PkgPath &amp; helpPath )
+	If Not FileExists( filePath ) Then helpPath = &quot;help/maxima_help.en&quot;
+	msg = ReadTextFileUtf8(helpPath, glb_PkgPath)
+	msg = chr(10) &amp; &quot; Maxima in TexMaths &quot; &amp; chr(10) &amp; msg
+	oDlgMaximaHelp.getControl(&quot;MaximaHelpText&quot;).setText(msg)
+    
+	' Read registry
+	Dim oSystemInfo as Variant
+	oSystemInfo = GetConfigAccess(&quot;/ooo.ext.texmaths.Registry/SystemInfo&quot;, TRUE)
+
+	Dim aRect as New com.sun.star.awt.Rectangle
+	aRect = CreateUnoStruct(&quot;com.sun.star.awt.Rectangle&quot;)
+
+	' Compute conversion factors between map appFonts and pixels
+	aRect = oDlgMaximaHelp.getPosSize()
+	convX = aRect.Width / oDlgMaximaHelp.Model.Width 
+	convY = aRect.Height / oDlgMaximaHelp.Model.Height
+
+	Dim minW as Integer, minH as Integer
+	minW = DLG_MIN_WIDTH * convX
+	minH = DLG_MIN_HEIGHT * convY
+
+	' Set outer window initial position and size (reuse Help position keys)
+	If oSystemInfo.HelpPositionX &lt;&gt; &quot;&quot; Then	aRect.X = oSystemInfo.HelpPositionX Else aRect.X = -1
+	If oSystemInfo.HelpPositionY &lt;&gt; &quot;&quot; Then	aRect.Y = oSystemInfo.HelpPositionY Else aRect.Y = -1
+	If oSystemInfo.HelpWidth = &quot;&quot; Or Val(oSystemInfo.HelpWidth) &lt; minW Then aRect.Width = minW Else aRect.Width = oSystemInfo.HelpWidth
+	If oSystemInfo.HelpHeight = &quot;&quot; Or Val(oSystemInfo.HelpHeight) &lt; minH Then aRect.Height = minH Else aRect.Height = oSystemInfo.HelpHeight
+
+	If aRect.X &gt;= 0 And aRect.Y &gt;= 0 Then oDlgBaseMaximaHelp.setPosSize(aRect.X, aRect.Y, 0, 0, com.sun.star.awt.PosSize.POS)
+	If aRect.Width &gt; 0 And aRect.Height &gt; 0 Then oDlgBaseMaximaHelp.setPosSize(0, 0, aRect.Width, aRect.Height, com.sun.star.awt.PosSize.SIZE)
+
+	' Find if Linux system
+	If getGUIType() &lt;&gt; 1 Then
+		If getUname() &lt;&gt; &quot;Darwin&quot; Then isLinux = TRUE
+	Else
+		isLinux = FALSE
+	End If 
+
+	' Workaround for a bug with gtk3 backend => dialog is set to modal in Linux
+	If isLinux Then
+		oDlgBaseMaximaHelp.execute()
+	Else
+		oDlgBaseMaximaHelp.setVisible(TRUE)
+		closed = FALSE
+		While(closed = FALSE)
+			Wait 1000
+		Wend
+	End If
+	
+	' Get outer window position and size
+	aRect = oDlgBaseMaximaHelp.GetPosSize()
+
+	' Delete dialog
+	oDlgBaseMaximaHelp.dispose()
+
+End Sub
+
+
+' Create new outer base dialog
+Function CreateMaximaBaseDialog(oParent as Variant) as Variant
+     
+	Dim oToolkit as Variant
+	oToolkit = oParent.getToolkit()
+	
+	Dim WA as Variant, aRect as Variant, oDesc as Variant
+	WA = com.sun.star.awt.WindowAttribute
+	aRect = CreateUnoStruct(&quot;com.sun.star.awt.Rectangle&quot;)
+	oDesc = CreateUnoStruct(&quot;com.sun.star.awt.WindowDescriptor&quot;)
+
+	oDesc.Type = com.sun.star.awt.WindowClass.SIMPLE
+	oDesc.WindowServiceName = &quot;dialog&quot;
+	oDesc.Parent = oParent
+	oDesc.ParentIndex = -1
+	oDesc.Bounds = aRect
+	oDesc.WindowAttributes = WA.CLOSEABLE OR WA.MOVEABLE OR WA.SIZEABLE OR WA.BORDER
+
+	Dim oDialog as Variant
+	oDialog = oToolkit.createWindow(oDesc)
+
+	oDialog.addTopWindowListener(CreateUnoListener(&quot;MaximaHelpWindowListener_&quot;, &quot;com.sun.star.awt.XTopWindowListener&quot;))
+	oDialog.addWindowListener(CreateUnoListener(&quot;MaximaHelpWindowListener_&quot;, &quot;com.sun.star.awt.XWindowListener&quot;))
+
+	CreateMaximaBaseDialog = oDialog
+
+End Function
+
+
+' Create inner (child) dialog embedded
+Function CreateMaximaInnerDialog(oParent as Variant, URL as String) as Variant
+
+	Dim PS as Variant
+	PS = com.sun.star.awt.PosSize
+	
+	Dim oDP as Variant, oChildDialog as Variant
+	oDP = CreateUnoService(&quot;com.sun.star.awt.ContainerWindowProvider&quot;)
+	oChildDialog = oDP.createContainerWindow(URL, &quot;&quot;, oParent, nothing)
+	oChildDialog.setPosSize(0, 0, 0, 0, PS.POS)
+	oChildDialog.setVisible(TRUE)
+
+		oChildDialog.getControl(&quot;CloseButton&quot;).Model.Label = _(&quot;Close&quot;)
+	oChildDialog.getControl(&quot;CloseButton&quot;).Model.HelpText = _(&quot;Close window&quot;)
+
+		Dim aSize as Variant
+	aSize = oChildDialog.getPosSize()
+	oParent.setPosSize(0, 0, aSize.Width, aSize.Height, PS.SIZE)
+	oChildDialog.addWindowListener(CreateUnoListener(&quot;MaximaHelpChildWindowListener_&quot;, &quot;com.sun.star.awt.XWindowListener&quot;))
+	
+	CreateMaximaInnerDialog = oChildDialog
+
+End Function
+
+
+' Resize inner dialog window
+Sub MaximaHelpChildWindowListener_windowResized(ev)
+
+	Dim oDialog as Variant
+	oDialog = ev.Source
+	
+	Dim aRect as Variant
+	aRect = oDialog.getPosSize()
+	
+	Const HLP_MIN_WIDTH  = 200
+	Const HLP_MIN_HEIGHT = 140
+
+	Dim minW as Integer, minH as Integer
+	minW = HLP_MIN_WIDTH * convX
+	minH = HLP_MIN_HEIGHT * convY
+
+	If aRect.Width &lt; minW Then
+		aRect.Width = minW
+		oDialog.setPosSize(0, 0, aRect.Width, aRect.Height, com.sun.star.awt.PosSize.SIZE)
+	End If
+
+	If aRect.Height &lt; minH Then
+		aRect.Height = minH
+		oDialog.setPosSize(0, 0, aRect.Width, aRect.Height, com.sun.star.awt.PosSize.SIZE)
+	End If
+
+	Dim oWidget as Variant
+	Dim X as Integer, Y as Integer, W as Integer, H as Integer
+
+	' Resize text field
+	oWidget = oDialog.getControl(&quot;MaximaHelpText&quot;)
+	W = aRect.Width - (oDialog.Model.Width - oWidget.Model.Width) * convX
+	H = aRect.Height - (oDialog.Model.Height - oWidget.Model.Height) * convY
+	oWidget.setPosSize(0, 0, W, H, com.sun.star.awt.PosSize.SIZE)
+
+	' Position button
+	oWidget = oDialog.getControl(&quot;CloseButton&quot;)
+	X = aRect.Width - (oDialog.Model.Width - oWidget.Model.PositionX) * convX
+	Y = aRect.Height - (oDialog.Model.Height - oWidget.Model.PositionY) * convY
+	oWidget.setPosSize(X, Y, 0, 0, com.sun.star.awt.PosSize.POS)
+
+End Sub
+
+
+' Close non modal dialog
+Sub CloseMaximaHelp()
+
+	If isLinux Then
+		oDlgBaseMaximaHelp.endExecute()
+	Else
+		oDlgBaseMaximaHelp.setVisible(FALSE)
+		closed = TRUE
+	End If
+
+End Sub
+
+
+Sub MaximaHelpChildWindowListener_windowMoved(ev)
+End Sub
+
+Sub MaximaHelpChildWindowListener_windowShown(ev)
+End Sub
+
+Sub MaximaHelpChildWindowListener_windowHidden(ev)
+End Sub
+
+
+Sub MaximaHelpWindowListener_windowResized(ev)
+	Dim aSize as Variant
+	aSize = ev.Source.getSize()
+	Dim i as Integer
+	If ev.Source.Windows(0).isVisible Then i = 0 Else i = 2
+	ev.Source.Windows(i).setPosSize(0, 0, aSize.Width, aSize.Height, com.sun.star.awt.PosSize.SIZE)
+End Sub
+
+Sub MaximaHelpWindowListener_windowClosing(ev)
+	If isLinux Then
+		ev.Source.endExecute()
+	Else
+		ev.Source.setVisible(FALSE)
+		closed = TRUE
+	End If
+End Sub
+
+Sub MaximaHelpWindowListener_windowOpened(ev)
+End Sub
+Sub MaximaHelpWindowListener_windowClosed(ev)
+End Sub
+Sub MaximaHelpWindowListener_windowMinimized(ev)
+End Sub
+Sub MaximaHelpWindowListener_windowNormalized(ev)
+End Sub
+Sub MaximaHelpWindowListener_windowActivated(ev)
+End Sub
+Sub MaximaHelpWindowListener_windowDeactivated(ev)
+End Sub
+Sub MaximaHelpWindowListener_disposing(ev)
+End Sub
+Sub MaximaHelpWindowListener_windowMoved(ev)
+End Sub
+Sub MaximaHelpWindowListener_windowShown(ev)
+End Sub
+Sub MaximaHelpWindowListener_windowHidden(ev)
+End Sub
+
+</script:module>
